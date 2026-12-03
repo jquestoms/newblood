@@ -17,6 +17,7 @@ function newblood_asset_version( $relative_path ) {
 
 // Discovery form module (self-serve client intake).
 require_once get_template_directory() . '/inc/discovery/index.php';
+require_once get_template_directory() . '/inc/review/index.php';
 
 function newblood_enqueue_assets() {
     wp_enqueue_style(
