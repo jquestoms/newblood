@@ -135,7 +135,7 @@ function nb_discovery_render_report( $instance, $aggregate, $excluded_rows = arr
     <p class="nb-r-sub">Where the team wants to take the business — and where they don't yet agree.</p>
     <?php
     $vectors = $aggregate['goal_vectors'];
-    $vectors[] = array( 'key' => 'fix_invest', 'left' => 'Fix what’s urgent', 'right' => 'Invest long-term',
+    if ( empty( $instance['hide_direction'] ) ) $vectors[] = array( 'key' => 'fix_invest', 'left' => 'Fix what’s urgent', 'right' => 'Invest long-term',
         'mean' => $aggregate['posture']['fix_invest']['mean'], 'spread' => $aggregate['posture']['fix_invest']['spread'],
         'split' => $aggregate['posture']['fix_invest']['spread'] >= NB_DISCOVERY_VECTOR_SPLIT_THRESHOLD,
         'per_respondent' => $aggregate['posture']['fix_invest']['per_respondent'] );
@@ -153,6 +153,7 @@ function nb_discovery_render_report( $instance, $aggregate, $excluded_rows = arr
     <?php endforeach; ?>
   </section>
 
+  <?php if ( empty( $instance['hide_direction'] ) ) : ?>
   <section class="nb-r-section">
     <h2>Timelines<span class="nb-r-dot">.</span></h2>
     <ul class="nb-r-list">
@@ -161,11 +162,12 @@ function nb_discovery_render_report( $instance, $aggregate, $excluded_rows = arr
       <?php endforeach; ?>
     </ul>
   </section>
+  <?php endif; ?>
 
   <section class="nb-r-section">
     <h2>In their words<span class="nb-r-dot">.</span></h2>
     <?php
-    $qual_labels = array( 'vision' => '3-year vision', 'open' => 'Anything else' );
+    $qual_labels = array( 'vision' => ! empty( $instance['vision_label'] ) ? $instance['vision_label'] : '3-year vision', 'open' => 'Anything else' );
     foreach ( $instance['systems_questions'] as $q ) {
         $qual_labels[ $q['key'] ] = $q['short'];
     }

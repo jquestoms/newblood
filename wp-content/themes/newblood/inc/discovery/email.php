@@ -36,7 +36,7 @@ function nb_discovery_format_email( $record, $instance ) {
         }
     }
     $lines[] = '';
-    $lines[] = '== 3-YEAR VISION ==';
+    $lines[] = ! empty( $instance['vision_label'] ) ? '== ' . strtoupper( $instance['vision_label'] ) . ' ==' : '== 3-YEAR VISION ==';
     $lines[] = ! empty( $record['vision'] ) ? $record['vision'] : '(blank)';
     $lines[] = '';
     $lines[] = '== DIRECTION (−50 … +50) ==';
@@ -44,9 +44,11 @@ function nb_discovery_format_email( $record, $instance ) {
         $lab = isset( $vlabels[ $k ] ) ? $vlabels[ $k ] : $k;
         $lines[] = sprintf( '%-44s %+d', $lab, $val );
     }
-    $fix_label = "Fix what\u{2019}s urgent \u{2194} Invest long-term";
-    $lines[] = sprintf( '%-44s %+d', $fix_label, $record['posture']['fix_invest'] ?? 0 );
-    $lines[] = 'Timeline: ' . ( ! empty( $record['posture']['timeline'] ) ? $record['posture']['timeline'] : '(blank)' );
+    if ( empty( $instance['hide_direction'] ) ) {
+        $fix_label = "Fix what\u{2019}s urgent \u{2194} Invest long-term";
+        $lines[] = sprintf( '%-44s %+d', $fix_label, $record['posture']['fix_invest'] ?? 0 );
+        $lines[] = 'Timeline: ' . ( ! empty( $record['posture']['timeline'] ) ? $record['posture']['timeline'] : '(blank)' );
+    }
     $lines[] = '';
     $lines[] = '== SYSTEMS TODAY ==';
     foreach ( $instance['systems_questions'] as $q ) {

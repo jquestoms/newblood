@@ -74,3 +74,15 @@ assert( strpos( $flat, "\u{2014}" ) === false, 'mdproperties config contains no 
 assert( ! isset( nb_discovery_get_instance( 'overhead-door' )['skip'] ) && ! isset( nb_discovery_get_instance( 'calindman' )['thankyou'] ), 'optional copy keys are mdproperties-only' );
 
 echo "test-config: PASS\n";
+
+// --- blue-dolphin instance (#4): post-signature design check with the optional switches ---
+$bd = nb_discovery_get_instance( 'blue-dolphin' );
+assert( is_array( $bd ), 'blue-dolphin instance exists' );
+assert( ! empty( $bd['hide_direction'] ), 'blue-dolphin hides the direction step' );
+assert( ! empty( $bd['vision_label'] ), 'blue-dolphin sets its own vision question' );
+assert( array_keys( $bd['group_labels'] ) === array( 'get_found', 'convert', 'operate', 'grow' ), 'blue-dolphin relabels all four groups' );
+assert( count( $bd['services'] ) === 12, 'blue-dolphin 12 service rows' );
+foreach ( array( 'welcome', 'skip', 'thankyou' ) as $f ) {
+    assert( strpos( wp_json_encode_stub( $bd[ $f ] ), "\u{2014}" ) === false, "blue-dolphin $f has no em dash" );
+}
+function wp_json_encode_stub( $v ) { return is_array( $v ) ? implode( ' ', $v ) : (string) $v; }

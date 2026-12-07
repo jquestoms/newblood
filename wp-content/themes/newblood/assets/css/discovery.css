@@ -113,8 +113,12 @@
 
 /* Mobile: stack vector caps above/below, keep all 5 scale buttons on one row */
 @media (max-width: 560px) {
-  .nb-d-vector-row { grid-template-columns: 1fr; gap: .3rem; text-align: left; }
-  .nb-d-vector-cap-r { text-align: left; }
+  /* Phone: both ends sit above the buttons, left end at the left and right end at the right,
+     so each caption reads against its own side of the scale (not as a stray line under it). */
+  .nb-d-vector-row { grid-template-columns: 1fr 1fr; grid-template-areas: "l r" "seg seg"; align-items: end; gap: .35rem .75rem; margin: 1.15rem 0; }
+  .nb-d-vector-row .nb-d-vector-cap { grid-area: l; text-align: left; color: var(--nb-text); font-weight: 600; line-height: 1.25; }
+  .nb-d-vector-row .nb-d-vector-cap-r { grid-area: r; text-align: right; }
+  .nb-d-vector-row .nb-d-seg { grid-area: seg; margin: 0; }
   .nb-d-vector-row .nb-d-seg { min-width: 0; flex-wrap: nowrap; gap: .3rem; }
   .nb-d-vector-row .nb-d-seg .nb-d-seg-btn { flex: 1 1 0; padding: .55rem .25rem; font-size: .78rem; white-space: nowrap; }
 }

@@ -23,6 +23,9 @@ function nb_discovery_render_page( $instance ) {
 		define( 'DONOTCACHEPAGE', true );
 	}
 	nocache_headers();
+	// Smush rewrites <img src> for its own lazy-loader, which this standalone page does not load.
+	add_filter( 'wp_smush_should_skip_lazy_load', '__return_true' );
+	add_filter( 'smush_skip_image_from_lazy_load', '__return_true' );
 
     $ver_css = newblood_asset_version( '/assets/css/discovery.css' );
     $ver_js  = newblood_asset_version( '/assets/js/discovery.js' );
@@ -42,6 +45,11 @@ function nb_discovery_render_page( $instance ) {
 	}
 
     $sc = $instance['section_copy'];
+    // Optional per-instance switches (defaults keep every older instance as it was).
+    $hide_direction = ! empty( $instance['hide_direction'] );
+    $steps_total    = $hide_direction ? 4 : 5;
+    $vision_label   = ! empty( $instance['vision_label'] ) ? $instance['vision_label'] : 'In 3 years, what does winning look like?';
+    $group_labels   = isset( $instance['group_labels'] ) && is_array( $instance['group_labels'] ) ? $instance['group_labels'] : array();
     ?><!doctype html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -57,7 +65,7 @@ function nb_discovery_render_page( $instance ) {
 
   <header class="nb-d-welcome nb-d-section">
     <?php if ( $instance['logo'] ) : ?>
-      <img class="nb-d-logo" src="<?php echo esc_url( $instance['logo'] ); ?>" alt="<?php echo esc_attr( $instance['client_name'] ); ?>">
+      <img class="nb-d-logo no-lazyload" src="<?php echo esc_url( $instance['logo'] ); ?>" alt="<?php echo esc_attr( $instance['client_name'] ); ?>">
     <?php endif; ?>
     <p class="nb-d-eyebrow">New Blood × <?php echo esc_html( $instance['client_name'] ); ?></p>
     <h1><?php echo esc_html( $instance['welcome']['title'] ); ?><span class="nb-d-dot">.</span></h1>
@@ -79,11 +87,11 @@ function nb_discovery_render_page( $instance ) {
 
     <!-- 1. Where you're headed (vision + direction vectors) -->
     <section class="nb-d-section">
-      <p class="nb-d-step">Step 1 of 5</p>
+      <p class="nb-d-step">Step 1 of <?php echo (int) $steps_total; ?></p>
       <h2><?php echo esc_html( $sc['goals'][0] ); ?><span class="nb-d-dot">.</span></h2>
       <p class="nb-d-sub"><?php echo esc_html( $sc['goals'][1] ); ?></p>
       <label class="nb-d-field">
-        <span>In 3 years, what does winning look like?</span>
+        <span><?php echo esc_html( $vision_label ); ?></span>
         <textarea name="vision" rows="4"></textarea>
       </label>
       <?php foreach ( $instance['goal_vectors'] as $v ) : ?>
@@ -103,14 +111,14 @@ function nb_discovery_render_page( $instance ) {
 
     <!-- 2. What matters most (clustered priorities) -->
     <section class="nb-d-section">
-      <p class="nb-d-step">Step 2 of 5</p>
+      <p class="nb-d-step">Step 2 of <?php echo (int) $steps_total; ?></p>
       <h2><?php echo esc_html( $sc['priorities'][0] ); ?><span class="nb-d-dot">.</span></h2>
       <p class="nb-d-sub"><?php echo esc_html( $sc['priorities'][1] ); ?></p>
       <?php
       $groups = nb_discovery_service_groups();
       foreach ( $groups as $gkey => $glabel ) : ?>
       <div class="nb-d-cluster">
-        <h3 class="nb-d-cluster-label"><?php echo esc_html( $glabel ); ?></h3>
+        <h3 class="nb-d-cluster-label"><?php echo esc_html( isset( $group_labels[ $gkey ] ) ? $group_labels[ $gkey ] : $glabel ); ?></h3>
         <div class="nb-d-services">
           <?php foreach ( $instance['services'] as $s ) :
               if ( $s['group'] !== $gkey ) continue;
@@ -144,7 +152,7 @@ function nb_discovery_render_page( $instance ) {
 
     <!-- 3. What's in place today (systems + leads baseline) -->
     <section class="nb-d-section" id="nb-d-systems">
-      <p class="nb-d-step">Step 3 of 5</p>
+      <p class="nb-d-step">Step 3 of <?php echo (int) $steps_total; ?></p>
       <h2><?php echo esc_html( $sc['systems'][0] ); ?><span class="nb-d-dot">.</span></h2>
       <p class="nb-d-sub"><?php echo esc_html( $sc['systems'][1] ); ?></p>
       <?php foreach ( $instance['systems_questions'] as $q ) : ?>
@@ -163,7 +171,8 @@ function nb_discovery_render_page( $instance ) {
       <?php endforeach; ?>
     </section>
 
-    <!-- 4. Direction & timing -->
+    <!-- 4. Direction & timing (skipped when the instance sets hide_direction) -->
+    <?php if ( ! $hide_direction ) : ?>
     <section class="nb-d-section">
       <p class="nb-d-step">Step 4 of 5</p>
       <h2><?php echo esc_html( $sc['direction'][0] ); ?><span class="nb-d-dot">.</span></h2>
@@ -189,10 +198,11 @@ function nb_discovery_render_page( $instance ) {
         </select>
       </label>
     </section>
+    <?php endif; ?>
 
     <!-- 5. Anything else -->
     <section class="nb-d-section">
-      <p class="nb-d-step">Step 5 of 5</p>
+      <p class="nb-d-step">Step <?php echo (int) $steps_total; ?> of <?php echo (int) $steps_total; ?></p>
       <h2><?php echo esc_html( $sc['open'][0] ); ?><span class="nb-d-dot">.</span></h2>
       <p class="nb-d-sub"><?php echo esc_html( $sc['open'][1] ); ?></p>
       <label class="nb-d-field"><span>Anything we haven&#8217;t asked?</span><textarea name="open" rows="4"></textarea></label>
